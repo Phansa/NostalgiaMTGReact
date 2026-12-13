@@ -1,9 +1,37 @@
+:root {
+  --navy: #07102a;
+  --midnight: #0b1a3a;
+  --lapis: #14306e;
+  --royal: #1f4fa8;
+  --gold: #d4af37;
+  --gold-deep: #a8841f;
+  --gold-bright: #f5d76e;
+  --cream: #f7edd2;
+}
+
 body {
   margin: 0;
   padding: 0;
-  font-family: sans-serif;
+  font-family: 'Josefin Sans', 'Futura', 'Century Gothic', sans-serif;
+  color: var(--cream);
+  background-color: var(--navy);
+  /* Fine gold chevron lattice over midnight blue. */
+  background-image:
+    linear-gradient(135deg, rgba(212, 175, 55, 0.06) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(212, 175, 55, 0.06) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(212, 175, 55, 0.06) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(212, 175, 55, 0.06) 25%, transparent 25%),
+    radial-gradient(ellipse at top, #16306a 0%, var(--navy) 70%);
+  background-size: 48px 48px, 48px 48px, 48px 48px, 48px 48px, 100% 100%;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+a {
+  color: var(--gold-bright);
 }
 
 p {
-  font-size: 20px;
+  font-size: 18px;
+  line-height: 1.6;
 }

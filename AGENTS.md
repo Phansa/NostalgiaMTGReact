@@ -42,8 +42,13 @@ There is no backend. Everything ships as static files.
    one with `defaultBoosterType()` (`play`, then `draft`, `set`, `default`, else the first).
 3. "Open Pack" fetches `public/data/sets/<CODE>.json` once (cached in `App.setCache`), calls
    `openPack(setData, boosterType)` from `src/lib/openPack.js`, sorts the result rarest
-   first, and renders each card from its Scryfall CDN `image` URL. Cards from a sheet with
-   `foil: true` get the hue-rotate foil effect.
+   first, and renders each card from its Scryfall CDN `image` URL, with a TCGplayer
+   link and price under it. Cards from a sheet with `foil: true` get the foil effect.
+4. "Slow reveal" (on by default) deals the pack face down in reverse order (commons first,
+   rare last); clicking a card turns over the next one, and "Reveal all" flips the rest.
+5. Theme: Art Deco in midnight blue and gold (`src/App.css`, CSS variables in
+   `src/index.css`, Google Fonts Limelight / Poiret One / Josefin Sans in
+   `public/index.html`). The card back is an original CSS design, not the real MTG back.
 
 The 2018 version bundled a 29 MB MTGJSON **v3** `src/data/AllSets.json`, hard-coded 32 sets,
 and used hand-written 1/7 mythic and 1/89 foil odds. That file and logic are gone. The table
@@ -195,6 +200,10 @@ Steps the script performs:
    Only cards that appear on a booster sheet are kept, with every other field dropped.
    `image` is Scryfall's CDN URL built from the id:
    `https://cards.scryfall.io/normal/<front|back>/<id[0]>/<id[1]>/<id>.jpg`.
+   Each card also gets `tcgplayerId` (from `identifiers.tcgplayerProductId`) and today's
+   TCGplayer retail `price` / `foilPrice` in USD from `AllPricesToday.json` (~6 MB gz).
+   The UI links each card to `https://www.tcgplayer.com/product/<tcgplayerId>`. Prices go
+   stale between refreshes, so re-run the script to update them.
 6. Write `public/data/sets.json`, sorted by `releaseDate` descending, so the dropdown is
    generated, not hard-coded.
 7. Write `public/data/meta.json`.
