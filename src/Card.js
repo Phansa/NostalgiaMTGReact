@@ -1,21 +1,20 @@
 import React from 'react';
 
+// One card image. source is a full URL (Scryfall CDN) or a path under public/.
+// Foil cards get a hue rotation.
 let Card = function statelessFunctionComponentClass(props) {
-  let source = props.source
-  let foil = props.foil
-
   let style = {
-    margin: '10px 5px 0px 5px'
-  };
-
-  let foilStyle = 
-  {
     margin: '10px 5px 0px 5px',
-    filter: 'hue-rotate(90deg)'
+    width: '213px',
+    height: '297px',
+    borderRadius: '10px',
+  };
+  if (props.foil) {
+    style.filter = 'hue-rotate(90deg)';
   }
 
   return (
-    <img src={"."+source} style={foil ? foilStyle : style} alt=''/>
+    <img src={props.source} style={style} alt={props.name || ''} title={props.name || ''}/>
   );
 };
 

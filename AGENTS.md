@@ -15,38 +15,39 @@ how to refresh it from MTGJSON.
 
 ```
 package.json               CRA 1.0.10 / React 15 app, deploy via gh-pages
+scripts/update-mtgjson.mjs regenerates public/data/ from MTGJSON v5 (see §5)
 public/
   index.html, manifest.json, favicon.ico
-  images/<SET>/<imageName>.jpg   ~26k card scans, ~1.4 GB, committed to git
+  data/                    generated MTGJSON v5 data, fetched at runtime (see §5)
+  images/<SET>/<imageName>.jpg   legacy Gatherer scans, ~1.4 GB. Only the 4 intro cards still use them
   images/MTG Card Back.jpg
 src/
   index.js                 entry point, registers the CRA service worker
-  App.js                   ALL app logic: set dropdown, rarity bucketing, pack generation
+  App.js                   UI: set + booster-type dropdowns, fetches public/data, shows a pack
+  lib/openPack.js          pure pack-opening logic over v5 booster sheets (seedable RNG)
+  lib/openPack.test.js     opens packs from the real generated data with a seeded RNG
   Card.js                  <img> for one card; foil = CSS hue-rotate(90deg)
   App.css, index.css
-  App.test.js              single "renders without crashing" test
-  data/AllSets.json        29 MB MTGJSON **v3** AllSets file, imported into the JS bundle
-  scripts/imageScraper.py  downloads card images from Gatherer into public/images
+  App.test.js              "renders without crashing" test
+  scripts/imageScraper.py  legacy Gatherer scraper (no longer works, no longer needed)
 ```
 
 There is no backend. Everything ships as static files.
 
-## 2. How the app works today
+## 2. How the app works
 
-1. `App.js` does `import allSets from './data/AllSets.json'`, so the whole 29 MB file is
-   bundled into the JavaScript.
-2. The set dropdown (`react-select`) is a **hard-coded list of 32 sets** (ALA through DOM)
-   in the `App` constructor `options` array.
-3. `processPack()` buckets the chosen set's cards by v3 rarity strings
-   (`"Common"`, `"Uncommon"`, `"Rare"`, `"Mythic Rare"`). It caches the result in
-   `state.preloadedSets` (a `Map`).
-4. `processStandardPack()` builds a fixed 15-card pack, ignoring MTGJSON's booster data:
-   - slot 1: rare, upgraded to mythic with probability 1/7
-   - 3 uncommons, 11 commons (no duplicates within the pack)
-   - a single foil: with probability 1/89 a random slot index 0..14 is chosen
-5. Each card's image path is `/images/<SET>/<card.imageName>.jpg`. `CON` is stored as
-   `CON_` because `CON` is a reserved folder name on Windows.
-6. `Card.js` renders `<img src={"." + source}>`.
+1. On mount, `App.js` fetches `public/data/sets.json` and fills the set dropdown
+   (newest first, Dominaria selected by default).
+2. Picking a set fills the booster-type dropdown from that set's `boosterTypes` and picks
+   one with `defaultBoosterType()` (`play`, then `draft`, `set`, `default`, else the first).
+3. "Open Pack" fetches `public/data/sets/<CODE>.json` once (cached in `App.setCache`), calls
+   `openPack(setData, boosterType)` from `src/lib/openPack.js`, sorts the result rarest
+   first, and renders each card from its Scryfall CDN `image` URL. Cards from a sheet with
+   `foil: true` get the hue-rotate foil effect.
+
+The 2018 version bundled a 29 MB MTGJSON **v3** `src/data/AllSets.json`, hard-coded 32 sets,
+and used hand-written 1/7 mythic and 1/89 foil odds. That file and logic are gone. The table
+below is kept for reference when reading old history.
 
 ### v3-only fields the code depends on
 
@@ -58,20 +59,15 @@ There is no backend. Everything ships as static files.
 | `set.booster` as a flat array of rarity names | not used by the app | `set.booster` is now a record of **Booster Config** objects with weighted sheets (see §4) |
 | top-level object keyed by set code | `for (var set in allSets)` | v5 wraps everything: `{ "meta": {...}, "data": { "<CODE>": Set } }` |
 
-### Known bugs and limitations (fix during the rework)
+### Remaining limitations
 
-- **Foil logic is off by one.** `foilSlot` is 0..14 but compared to `finalArray.length + 1`
-  (1..15), so a roll of 0 gives no foil and the 15th card can never be foil.
-- **Sets without mythics crash.** For pre-Shards-of-Alara sets, `mythics` is empty, so the
-  1-in-7 mythic roll reads `undefined.imageName`. The dropdown currently only lists ALA and
-  later, which hides this.
-- Sets with too few uncommons or commons would loop forever (no-duplicate `while` loops).
-- Real pack contents (basic land slot, double-faced card slots, "The List", collector
-  numbers outside the main set) are ignored.
-- The Gatherer image URL in `imageScraper.py` no longer works, and the images bloat the
-  repo to 1.4 GB.
-- The toolchain (react-scripts 1.0.10, webpack 3, React 15) is from 2017 and is unlikely to
-  build on current Node (22+). Expect to migrate to Vite + React 18/19 as part of the rework.
+- `balanceColors` on sheets is ignored (the trimmed card data has no colors).
+- Double-faced cards show their front face only.
+- `public/images/` (1.4 GB) and `imageScraper.py` are now only used for the 4 intro cards.
+  Deleting them is fine; purging them from history is the owner's call (see §4).
+- The toolchain (react-scripts 1.0.10, webpack 3, React 15) is from 2017. It still builds on
+  Node 22 with `--legacy-peer-deps` and `--openssl-legacy-provider` (see §7). A move to
+  Vite + React 18/19 is still worth doing.
 
 ## 3. MTGJSON today (checked 2026-12-13)
 
@@ -172,8 +168,7 @@ not something an agent should do on its own.
 ## 5. How to refresh the card data
 
 The data is **generated by `scripts/update-mtgjson.mjs`, never hand-edited**, and is meant to
-be loaded per set at runtime instead of being bundled. (Until `App.js` is rewired, the app
-still reads the old `src/data/AllSets.json`.)
+be loaded per set at runtime instead of being bundled.
 
 ```
 scripts/update-mtgjson.mjs      Node 18+ script, no dependencies, does the steps below
@@ -244,14 +239,18 @@ or run the script on their own machine. Never commit partial output.
 
 ## 7. Commands
 
-Current toolchain (may not work on modern Node, see §2):
+The 2017 toolchain needs two workarounds on modern Node (checked on Node 22):
 
 ```
-npm install
-npm start          # dev server
-npm test           # jest via react-scripts
-npm run build
+npm install --legacy-peer-deps                     # webpack 3 peer-dep conflict
+CI=true npx react-scripts test --env=jsdom         # run tests once (npm test watches)
+NODE_OPTIONS=--openssl-legacy-provider npm start   # dev server
+NODE_OPTIONS=--openssl-legacy-provider npm run build
 npm run deploy     # builds and publishes to gh-pages (owner only)
 ```
+
+The build is served under `/NostalgiaMTGReact/` (`homepage` in package.json), and the app
+reads data from `process.env.PUBLIC_URL + '/data'`. To preview a build locally, serve a folder
+that contains `build/` at the path `NostalgiaMTGReact/`.
 
 Update this section when the toolchain is migrated.

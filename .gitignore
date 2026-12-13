@@ -1,1 +1,3 @@
 .mtgjson-cache/
+node_modules/
+/build/

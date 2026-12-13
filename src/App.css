@@ -29,3 +29,30 @@
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+.App-header {
+  height: auto;
+}
+
+.Selectors {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  max-width: 700px;
+  margin: 0 auto;
+  color: #333;
+  text-align: left;
+}
+
+.SetSelect {
+  flex: 3;
+}
+
+.BoosterSelect {
+  flex: 1;
+  text-transform: capitalize;
+}
+
+.Error {
+  color: #ffd0d0;
+}
