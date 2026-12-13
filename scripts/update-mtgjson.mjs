@@ -51,6 +51,15 @@ async function getFile(name) {
 
 const writeJson = (file, data) => writeFile(file, JSON.stringify(data));
 
+// Latest value of a { "<date>": price } record, or undefined.
+function latest(byDate) {
+  const dates = Object.keys(byDate ?? {}).sort();
+  return dates.length ? byDate[dates[dates.length - 1]] : undefined;
+}
+
+// AllPricesToday: { data: { <uuid>: { paper: { tcgplayer: { retail: { normal, foil, etched } } } } } }
+let prices = {};
+
 function trimCard(c) {
   const card = { name: c.name, number: c.number, rarity: c.rarity, layout: c.layout, setCode: c.setCode };
   if (c.faceName) card.faceName = c.faceName;
@@ -60,6 +69,16 @@ function trimCard(c) {
     card.scryfallId = sid;
     const face = c.side && c.side !== 'a' ? 'back' : 'front';
     card.image = `https://cards.scryfall.io/normal/${face}/${sid[0]}/${sid[1]}/${sid}.jpg`;
+  }
+  // TCGplayer: product id for the link, today's retail prices (USD) for the label.
+  const tcgId = c.identifiers?.tcgplayerProductId ?? c.identifiers?.tcgplayerEtchedProductId;
+  if (tcgId) card.tcgplayerId = tcgId;
+  const retail = prices[c.uuid]?.paper?.tcgplayer?.retail;
+  if (retail) {
+    const normal = latest(retail.normal);
+    const foil = latest(retail.foil) ?? latest(retail.etched);
+    if (normal !== undefined) card.price = normal;
+    if (foil !== undefined) card.foilPrice = foil;
   }
   return card;
 }
@@ -109,6 +128,7 @@ async function main() {
     return;
   }
 
+  prices = (await download('AllPricesToday')).data;
   const setList = (await download('SetList')).data;
   const candidates = setList
     .filter((s) => SET_TYPES.has(s.type) && !s.isOnlineOnly && !s.isPartialPreview)
