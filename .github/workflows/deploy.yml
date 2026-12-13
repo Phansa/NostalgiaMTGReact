@@ -1,0 +1,57 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # The 2017 toolchain needs these two workarounds on modern Node (see AGENTS.md §7).
+      - run: npm ci --legacy-peer-deps
+      - run: npx react-scripts test --env=jsdom
+        env:
+          CI: true
+      - run: npm run build
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+      # public/images (1.4 GB of legacy scans) would push the site past Pages' 1 GB limit.
+      # Keep only the sample cards the start page shows; packs use Scryfall images.
+      - name: Trim legacy images
+        run: |
+          mkdir keep
+          for f in "WWK/jace, the mind sculptor.jpg" "ALL/force of will.jpg" "NPH/batterskull.jpg" "WWK/stoneforge mystic.jpg"; do
+            mkdir -p "keep/$(dirname "$f")" && cp "build/images/$f" "keep/$f"
+          done
+          rm -rf build/images && mv keep build/images
+          du -sh build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
