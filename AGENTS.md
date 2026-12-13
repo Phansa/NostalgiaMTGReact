@@ -37,7 +37,7 @@ There is no backend. Everything ships as static files.
 ## 2. How the app works
 
 1. On mount, `App.js` fetches `public/data/sets.json` and fills the set dropdown
-   (newest first, Dominaria selected by default).
+   (newest first, Star Trek `TRK` selected by default).
 2. Picking a set fills the booster-type dropdown from that set's `boosterTypes` and picks
    one with `defaultBoosterType()` (`play`, then `draft`, `set`, `default`, else the first).
 3. "Open Pack" fetches `public/data/sets/<CODE>.json` once (cached in `App.setCache`), calls

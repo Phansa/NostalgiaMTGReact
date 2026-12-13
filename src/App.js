@@ -65,7 +65,7 @@ class App extends Component {
     fetchJson(DATA + '/sets.json')
       .then((sets) => {
         const options = sets.map((s) => ({ value: s.code, label: `${s.name} (${s.code}, ${s.releaseDate.slice(0, 4)})` }));
-        const first = options.find((o) => o.value === 'DOM') || options[0];
+        const first = options.find((o) => o.value === 'TRK') || options[0];
         this.setState({ sets, options });
         this.handlePackSelect(first);
       })
@@ -169,7 +169,7 @@ class App extends Component {
         </div>
         <div className="IntroText" id="IntroText">
           <p>
-            Select a pack from the dropdown and then click open pack. 
+            Select a set from the dropdown and then click open pack. 
             <br />
             Packs follow the real booster contents from MTGJSON. Foil cards have their hue 
             rotated. Stoneforge Mystic above is an example of the foil effect. 
