@@ -256,6 +256,10 @@ or run the script on their own machine. Never commit partial output.
 
 ## 6. Conventions for agents
 
+- **Bump the site version on every change.** `VERSION` in `src/version.js` is shown in the
+  top-right corner (with the deploy's short commit id) so the owner can see which build is
+  live. Add 1 to it in every commit you push to master. It started at 1 on 2026-12-14.
+
 - Never hand-edit generated files in `public/data/`. Change the script and re-run it.
 - Key cards by MTGJSON `uuid`, not by name. Names repeat (basic lands, reprints, showcase
   frames).

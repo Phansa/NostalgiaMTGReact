@@ -31,6 +31,7 @@ jobs:
       - run: npm run build
         env:
           NODE_OPTIONS: --openssl-legacy-provider
+          REACT_APP_COMMIT: ${{ github.sha }}
       # public/images (1.4 GB of legacy scans) is unused and would push the site past
       # Pages' 1 GB limit, so leave it out of the deployed site.
       - run: rm -rf build/images

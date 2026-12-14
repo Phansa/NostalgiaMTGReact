@@ -884,6 +884,28 @@
   .Deco-plaque-name { font-size: 26px; }
 }
 
+/* ---------- Version tag, top right ---------- */
+
+.Deco-version {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 10;
+  padding: 3px 10px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  color: var(--gold-bright);
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  background: rgba(7, 16, 42, 0.7);
+}
+
+.Deco-version span {
+  color: #7f92bf;
+  letter-spacing: 0.08em;
+}
+
 /* ---------- Home link on the title ---------- */
 
 .Deco-title-link {
