@@ -27,6 +27,10 @@ const sortPack = (pack) =>
 // Slow reveal deals the pack the way you'd open it by hand: commons first, the rare last.
 const slowOrder = (cards) => cards.slice().reverse();
 
+// Slow reveal timing: one card every REVEAL_MS, with a longer pause before the last (the rare).
+const REVEAL_MS = 650;
+const FINAL_PAUSE_MS = 1400;
+
 const cardValue = (c) => (c.foilValue ? c.foilPrice : c.price) || 0;
 
 const boosterOption = (type) => ({ value: type, label: type.replace(/-/g, ' ') });
@@ -88,9 +92,33 @@ class App extends Component {
     if (selectedBooster) this.setState({ currentBooster: selectedBooster });
   }
 
+  componentWillUnmount()
+  {
+    this.stopReveal();
+  }
+
   toggleSlowMode = () =>
   {
-    this.setState((s) => ({ slowMode: !s.slowMode, revealed: s.slowMode ? s.cards.length : s.revealed }));
+    this.stopReveal();
+    this.setState((s) => ({ slowMode: !s.slowMode, revealed: s.cards.length }));
+  }
+
+  stopReveal = () =>
+  {
+    clearTimeout(this.revealTimer);
+    this.revealTimer = null;
+  }
+
+  // Turns the cards over one at a time until the whole pack is face up.
+  scheduleReveal = () =>
+  {
+    this.stopReveal();
+    const { revealed, cards } = this.state;
+    if (revealed >= cards.length) return;
+    const delay = revealed === cards.length - 1 ? FINAL_PAUSE_MS : REVEAL_MS;
+    this.revealTimer = setTimeout(() => {
+      this.setState((s) => ({ revealed: Math.min(s.revealed + 1, s.cards.length) }), this.scheduleReveal);
+    }, delay);
   }
 
   loadSet = (code) =>
@@ -107,6 +135,7 @@ class App extends Component {
   {
     const { currentPack, currentBooster } = this.state;
     if (!currentPack || !currentBooster) return;
+    this.stopReveal();
     this.setState({ loading: true, error: null });
     this.loadSet(currentPack.value)
       .then((setData) => {
@@ -125,19 +154,20 @@ class App extends Component {
           opened: true,
           cards,
           revealed: this.state.slowMode ? 0 : cards.length,
-        });
+        }, this.scheduleReveal);
       })
       .catch((e) => this.setState({ loading: false, error: `Could not open a pack: ${e.message}` }));
   }
 
-  // Cards flip in order: clicking any face-down card reveals the next one.
+  // Clicking a face-down card turns over the next one now, then the timer carries on.
   revealNext = () =>
   {
-    this.setState((s) => ({ revealed: Math.min(s.revealed + 1, s.cards.length) }));
+    this.setState((s) => ({ revealed: Math.min(s.revealed + 1, s.cards.length) }), this.scheduleReveal);
   }
 
   revealAll = () =>
   {
+    this.stopReveal();
     this.setState((s) => ({ revealed: s.cards.length }));
   }
 
@@ -190,7 +220,7 @@ class App extends Component {
                 {loading ? 'Opening…' : 'Open Pack'}
               </button>
               {slowMode && revealed < cards.length && (
-                <button className="Deco-button Deco-button-ghost" onClick={this.revealAll}>Reveal all</button>
+                <button className="Deco-button Deco-button-ghost" onClick={this.revealAll}>Skip to the end</button>
               )}
             </div>
             {this.state.error && <p className="Error">{this.state.error}</p>}
@@ -201,7 +231,7 @@ class App extends Component {
           <div className="Deco-ledger">
             <span>{revealed} of {cards.length} revealed</span>
             {hasPrices && <span>Pack value <strong>{money(total)}</strong></span>}
-            {slowMode && revealed < cards.length && <span className="Deco-hint">Click a card to turn it over</span>}
+            {slowMode && revealed < cards.length && <span className="Deco-hint">Revealing&hellip; click to hurry it along</span>}
           </div>
         )}
 
@@ -217,7 +247,7 @@ class App extends Component {
               Choose a set and a booster, then open a pack. Packs follow the real booster contents
               from MTGJSON, with today&rsquo;s TCGplayer prices under each card.
               <br />
-              With <em>Slow reveal</em> on, the pack is dealt face down and turned over one card at a
+              With <em>Slow reveal</em> on, the pack is dealt face down and turns over one card at a
               time, rare last. Foils shimmer, as the Stoneforge Mystic above does.
               <br />
               Report issues or make suggestions on the <a href="https://github.com/Phansa/NostalgiaMTGReact">GitHub repository</a>.

@@ -45,7 +45,9 @@ There is no backend. Everything ships as static files.
    first, and renders each card from its Scryfall CDN `image` URL, with a TCGplayer
    link and price under it. Cards from a sheet with `foil: true` get the foil effect.
 4. "Slow reveal" (on by default) deals the pack face down in reverse order (commons first,
-   rare last); clicking a card turns over the next one, and "Reveal all" flips the rest.
+   rare last) and turns the cards over one at a time on a timer (`REVEAL_MS`, with a longer
+   `FINAL_PAUSE_MS` before the last card). Clicking a card turns the next one at once, and
+   "Skip to the end" flips the rest.
 5. Theme: Art Deco in midnight blue and gold (`src/App.css`, CSS variables in
    `src/index.css`, Google Fonts Limelight / Poiret One / Josefin Sans in
    `public/index.html`). The card back is an original CSS design, not the real MTG back.
