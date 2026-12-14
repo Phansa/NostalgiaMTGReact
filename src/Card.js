@@ -14,8 +14,7 @@ let Card = function DecoCard(props) {
     <figure className={'Deco-card' + (card.foilValue ? ' is-foil' : '') + (faceDown ? ' is-down' : '')}>
       <div
         className="Deco-card-flip"
-        onClick={faceDown ? props.onReveal : undefined}
-        title={faceDown ? 'Click to reveal' : card.name || ''}
+        title={faceDown ? '' : card.name || ''}
       >
         <div className="Deco-card-face Deco-card-front">
           <img src={card.src} alt={card.name || ''} />

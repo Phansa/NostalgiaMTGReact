@@ -46,7 +46,7 @@ There is no backend. Everything ships as static files.
    link and price under it. Cards from a sheet with `foil: true` get the foil effect.
 4. "Slow reveal" (on by default) deals the pack face down in reverse order (commons first,
    rare last) and turns the cards over one at a time on a timer (`REVEAL_MS`, with a longer
-   `FINAL_PAUSE_MS` before the last card). Clicking a card turns the next one at once, and
+   `FINAL_PAUSE_MS` before the last card). A click anywhere on the page (except controls and links) turns the next one at once, and
    "Skip to the end" flips the rest.
 5. Theme: Art Deco in midnight blue and gold (`src/App.css`, CSS variables in
    `src/index.css`, Google Fonts Limelight / Poiret One / Josefin Sans in

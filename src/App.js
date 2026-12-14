@@ -64,6 +64,7 @@ class App extends Component {
 
   componentDidMount()
   {
+    document.addEventListener('click', this.handlePageClick);
     fetchJson(DATA + '/sets.json')
       .then((sets) => {
         const options = sets.map((s) => ({ value: s.code, label: `${s.name} (${s.code}, ${s.releaseDate.slice(0, 4)})` }));
@@ -95,6 +96,17 @@ class App extends Component {
   componentWillUnmount()
   {
     this.stopReveal();
+    document.removeEventListener('click', this.handlePageClick);
+  }
+
+  // During a slow reveal, a click anywhere on the page (except on controls and links)
+  // turns over the next card.
+  handlePageClick = (e) =>
+  {
+    const { slowMode, revealed, cards, opened } = this.state;
+    if (!slowMode || !opened || revealed >= cards.length) return;
+    if (e.target.closest && e.target.closest('a, button, input, label, select, .Select')) return;
+    this.revealNext();
   }
 
   toggleSlowMode = () =>
@@ -231,13 +243,13 @@ class App extends Component {
           <div className="Deco-ledger">
             <span>{revealed} of {cards.length} revealed</span>
             {hasPrices && <span>Pack value <strong>{money(total)}</strong></span>}
-            {slowMode && revealed < cards.length && <span className="Deco-hint">Revealing&hellip; click to hurry it along</span>}
+            {slowMode && revealed < cards.length && <span className="Deco-hint">Revealing&hellip; click anywhere to hurry it along</span>}
           </div>
         )}
 
         <main className="PackHolder">
           {cards.map((card, i) => (
-            <Card key={(opened ? 'p' : 'i') + i} card={card} faceDown={i >= revealed} onReveal={this.revealNext} />
+            <Card key={(opened ? 'p' : 'i') + i} card={card} faceDown={i >= revealed} />
           ))}
         </main>
 
