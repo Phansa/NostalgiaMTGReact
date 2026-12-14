@@ -99,14 +99,17 @@ class App extends Component {
     document.removeEventListener('keyup', this.handleKeyUp);
   }
 
-  // Space, once a pack is open: turns the next card during a slow reveal, or opens another
-  // pack of the same set when every card is face up. Ignored while typing in a field.
+  // Space has a job on every screen, so it never scrolls the page:
+  // start screen = open the centre pack of the carousel; during a slow reveal = turn the
+  // next card; once every card is face up = open another pack of the same set.
+  // Only text fields (the set search box) keep Space for typing.
   isSpaceForUs = (e) =>
   {
     if (e.key !== ' ' && e.keyCode !== 32) return false;
-    if (!this.state.opened) return false;
     const t = e.target;
-    if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return false;
+    if (!t) return true;
+    if (t.isContentEditable || /TEXTAREA|SELECT/.test(t.tagName)) return false;
+    if (t.tagName === 'INPUT' && !/^(checkbox|radio|button|submit)$/i.test(t.type)) return false;
     return true;
   }
 
@@ -116,8 +119,11 @@ class App extends Component {
     // Stop the page scrolling, and a focused button from also being pressed.
     e.preventDefault();
     if (e.repeat || this.state.loading) return;
-    const { slowMode, revealed, cards } = this.state;
-    if (slowMode && revealed < cards.length) this.revealNext();
+    const { opened, slowMode, revealed, cards } = this.state;
+    if (!opened) {
+      if (this.carousel) this.carousel.openCentre();
+    }
+    else if (slowMode && revealed < cards.length) this.revealNext();
     else this.openPack();
   }
 
@@ -305,6 +311,7 @@ class App extends Component {
 
         {!opened && (
           <PackCarousel
+            ref={(c) => { this.carousel = c; }}
             sets={FEATURED.map((c) => this.state.sets.find((s) => s.code === c)).filter(Boolean)}
             onPick={this.pickPack}
             onSurprise={this.surprisePack}

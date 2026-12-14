@@ -56,6 +56,11 @@ class PackCarousel extends Component {
 
   goTo = (i) => this.setState({ active: i, paused: true });
 
+  openCentre = () => {
+    const set = this.props.sets[this.state.active];
+    if (set && !this.props.disabled) this.props.onPick(set);
+  };
+
   pick = (set) => {
     const i = this.props.sets.indexOf(set);
     if (i === this.state.active) this.props.onPick(set);

@@ -54,7 +54,8 @@ There is no backend. Everything ships as static files.
    rare last) and turns the cards over one at a time on a timer (`REVEAL_MS`, with a longer
    `FINAL_PAUSE_MS` before the last card). A click anywhere on the page (except controls and links) turns the next one at once, and
    "Skip to the end" flips the rest. Space does the same as a click during a reveal, and
-   opens another pack of the same set once all cards are face up.
+   opens another pack of the same set once all cards are face up. On the start screen Space
+   opens the centre carousel pack. Space never scrolls; only the set search box keeps it.
 5. Theme: Art Deco in midnight blue and gold (`src/App.css`, CSS variables in
    `src/index.css`, Google Fonts Limelight / Poiret One / Josefin Sans in
    `public/index.html`). The card back is an original CSS design, not the real MTG back.
