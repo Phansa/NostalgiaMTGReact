@@ -33,6 +33,19 @@ const slowOrder = (cards) => cards.slice().reverse();
 const REVEAL_MS = 650;
 const FINAL_PAUSE_MS = 1400;
 
+// Settings remembered between visits.
+const loadPref = (key, fallback) => {
+  try {
+    const v = window.localStorage.getItem('nostalgia.' + key);
+    return v === null ? fallback : v === 'true';
+  } catch (e) {
+    return fallback;
+  }
+};
+const savePref = (key, value) => {
+  try { window.localStorage.setItem('nostalgia.' + key, String(value)); } catch (e) { /* private mode */ }
+};
+
 const cardValue = (c) => (c.foilValue ? c.foilPrice : c.price) || 0;
 
 const boosterOption = (type) => ({ value: type, label: type.replace(/-/g, ' ') });
@@ -47,7 +60,8 @@ class App extends Component {
       cards: [],
       revealed: 0,
       opened: false,
-      slowMode: true,
+      slowMode: loadPref('slowReveal', true),
+      animate: loadPref('packAnimation', true),
       sets: [],
       options: [],
       currentPack: null,
@@ -132,7 +146,7 @@ class App extends Component {
       if (this.carousel) this.carousel.openCentre();
     }
     else if (slowMode && revealed < cards.length) this.revealNext();
-    else this.openPack();
+    else this.openSelectedPack();
   }
 
   handleKeyUp = (e) =>
@@ -157,7 +171,36 @@ class App extends Component {
   toggleSlowMode = () =>
   {
     this.stopReveal();
+    savePref('slowReveal', !this.state.slowMode);
     this.setState((s) => ({ slowMode: !s.slowMode, revealed: s.cards.length }));
+  }
+
+  toggleAnimate = () =>
+  {
+    savePref('packAnimation', !this.state.animate);
+    this.setState((s) => ({ animate: !s.animate }));
+  }
+
+  // Opens a pack of the selected set and booster (Open Pack button, Space after a reveal),
+  // tearing it open first when Play animation is on.
+  openSelectedPack = () =>
+  {
+    const { currentPack, currentBooster, sets } = this.state;
+    if (!currentPack || !currentBooster) return;
+    const set = sets.find((x) => x.code === currentPack.value);
+    if (!set) return;
+    const featured = FEATURED.indexOf(set.code);
+    this.startPack(set, currentBooster.value, featured >= 0 ? featured : set.code.charCodeAt(0));
+  }
+
+  startPack = (set, boosterType, index) =>
+  {
+    if (this.state.ripping) return;
+    if (!this.state.animate) return this.openPack(set.code, boosterType);
+    this.stopReveal();
+    this.loadSet(set.code).catch(() => {}); // fetch while the pack is being torn
+    this.setState({ ripping: { set, index: index || 0, boosterType } });
+    this.ripTimer = setTimeout(this.finishRip, RIP_MS);
   }
 
   stopReveal = () =>
@@ -224,9 +267,7 @@ class App extends Component {
     const option = this.state.options.find((o) => o.value === set.code);
     if (!option || this.state.ripping) return;
     this.handlePackSelect(option);
-    this.loadSet(set.code).catch(() => {}); // fetch while the pack is being torn
-    this.setState({ ripping: { set, index: index || 0, boosterType: defaultBoosterType(set.boosterTypes) } });
-    this.ripTimer = setTimeout(this.finishRip, RIP_MS);
+    this.startPack(set, defaultBoosterType(set.boosterTypes), index);
   }
 
   finishRip = () =>
@@ -314,7 +355,12 @@ class App extends Component {
                 <span className="Deco-toggle-track"><span /></span>
                 Slow reveal
               </label>
-              <button className="Deco-button" onClick={() => this.openPack()} disabled={loading}>
+              <label className="Deco-toggle">
+                <input type="checkbox" checked={this.state.animate} onChange={this.toggleAnimate} />
+                <span className="Deco-toggle-track"><span /></span>
+                Play animation
+              </label>
+              <button className="Deco-button" onClick={this.openSelectedPack} disabled={loading || !!this.state.ripping}>
                 {loading ? 'Opening…' : 'Open Pack'}
               </button>
               {opened && (

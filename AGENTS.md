@@ -50,6 +50,9 @@ There is no backend. Everything ships as static files.
    It auto-rotates until touched; arrows, Left/Right keys and the diamonds move it. Clicking
    the centre pack opens it, "Surprise me" opens a random set. Picking a pack here first
    plays a tearing animation (`src/RipOverlay.js`, `RIP_MS`, skippable with click/Space).
+   Every pack opening plays it (carousel, Open Pack, Space after a reveal) while the
+   "Play animation" toggle is on. Both toggles are saved in localStorage
+   (`nostalgia.packAnimation`, `nostalgia.slowReveal`).
    The title and the "Home" button return here from anywhere.
 1. On mount, `App.js` fetches `public/data/sets.json` and fills the set dropdown
    (newest first, Star Trek `TRK` selected by default).
