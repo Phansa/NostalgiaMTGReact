@@ -27,7 +27,8 @@ src/
   lib/openPack.js          pure pack-opening logic over v5 booster sheets (seedable RNG)
   lib/openPack.test.js     opens packs from the real generated data with a seeded RNG
   Card.js                  one card: flip-over face/back, foil sheen, TCGplayer link + price
-  BoosterPack.js           original CSS Art Deco booster wrapper for the start-screen grid
+  BoosterPack.js           original CSS Art Deco booster wrapper
+  PackCarousel.js          start-screen carousel of featured sets
   App.css, index.css
   App.test.js              "renders without crashing" test
   scripts/imageScraper.py  legacy Gatherer scraper (no longer works, no longer needed)
@@ -37,9 +38,10 @@ There is no backend. Everything ships as static files.
 
 ## 2. How the app works
 
-0. The start screen shows the 25 newest sets as a 5 x 5 grid of booster packs
-   (`PACK_GRID_SIZE`); clicking one selects that set and opens its default booster.
-   "All packs" returns to the grid.
+0. The start screen is a coverflow carousel (`src/PackCarousel.js`) of 25 hand-picked sets
+   from Alpha to today (`FEATURED`), with original CSS pack art (`src/BoosterPack.js`).
+   It auto-rotates until touched; arrows, Left/Right keys and the diamonds move it. Clicking
+   the centre pack opens it, "Surprise me" opens a random set. "All packs" returns here.
 1. On mount, `App.js` fetches `public/data/sets.json` and fills the set dropdown
    (newest first, Star Trek `TRK` selected by default).
 2. Picking a set fills the booster-type dropdown from that set's `boosterTypes` and picks
@@ -51,7 +53,8 @@ There is no backend. Everything ships as static files.
 4. "Slow reveal" (on by default) deals the pack face down in reverse order (commons first,
    rare last) and turns the cards over one at a time on a timer (`REVEAL_MS`, with a longer
    `FINAL_PAUSE_MS` before the last card). A click anywhere on the page (except controls and links) turns the next one at once, and
-   "Skip to the end" flips the rest.
+   "Skip to the end" flips the rest. Space does the same as a click during a reveal, and
+   opens another pack of the same set once all cards are face up.
 5. Theme: Art Deco in midnight blue and gold (`src/App.css`, CSS variables in
    `src/index.css`, Google Fonts Limelight / Poiret One / Josefin Sans in
    `public/index.html`). The card back is an original CSS design, not the real MTG back.
