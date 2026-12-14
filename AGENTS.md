@@ -39,12 +39,14 @@ There is no backend. Everything ships as static files.
 
 ## 2. How the app works
 
-0. The start screen is a coverflow carousel (`src/PackCarousel.js`) of 25 hand-picked sets
+0. The start screen is a coverflow carousel (`src/PackCarousel.js`) of 28 hand-picked sets
    from Alpha to today (`FEATURED`). Packs show real booster photos from MTG Wiki, or the
    real set logo on a CSS Art Deco wrapper when the wiki has no pack photo
    (`src/BoosterPack.js`). Art lives in `public/packs/` with `index.json`, made by
    `python3 scripts/fetch-pack-art.py` (needs Pillow and access to mtg.wiki and
    files.mtg.wiki); edit its `ART` table to change sets. Used under the Fan Content Policy.
+   The plaque under the centre pack names its era (`era()`): Golden Age (to 1999), Silver
+   Age (2000s), Modern Age (2010s), The Junk Wax Era (2022-2023), Present Day (otherwise).
    It auto-rotates until touched; arrows, Left/Right keys and the diamonds move it. Clicking
    the centre pack opens it, "Surprise me" opens a random set. "All packs" returns here.
 1. On mount, `App.js` fetches `public/data/sets.json` and fills the set dropdown

@@ -1,14 +1,18 @@
 import React, { Component } from 'react';
 import BoosterPack from './BoosterPack.js';
 
-// A hall of fame across Magic's history, oldest first. Sets missing from the data are skipped.
+// A hall of fame across Magic's history, oldest first (28 sets). Sets missing from the data are skipped.
 export const FEATURED = [
   'LEA', 'ARN', 'LEG', 'ICE', 'MIR', 'TMP', 'USG', 'INV', 'ODY', 'ONS', 'MRD', 'RAV', 'TSP',
-  'LRW', 'ALA', 'ZEN', 'ISD', 'RTR', 'KTK', 'DOM', 'ELD', 'MH2', 'BLB', 'MKM', 'TRK',
+  'LRW', 'ALA', 'ZEN', 'ISD', 'RTR', 'KTK', 'DOM', 'ELD', 'MH2', 'NEO', '2X2', 'DMU', 'BLB', 'MKM', 'TRK',
 ];
 
 const era = (year) =>
-  year < 2000 ? 'The Golden Age' : year < 2010 ? 'The Silver Age' : year < 2020 ? 'The Modern Age' : 'The Present Day';
+  year < 2000 ? 'The Golden Age'
+    : year < 2010 ? 'The Silver Age'
+    : year < 2020 ? 'The Modern Age'
+    : year >= 2022 && year <= 2023 ? 'The Junk Wax Era'
+    : 'The Present Day';
 
 const AUTO_MS = 3800;
 const VISIBLE = 4; // packs shown on each side of the centre

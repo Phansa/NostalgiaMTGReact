@@ -1,4 +1,8 @@
 {
+ "2X2": {
+  "pack": "packs/2X2.webp",
+  "source": "https://mtg.wiki/page/File:2X2_Draft_Booster.png"
+ },
  "ALA": {
   "logo": "packs/ALA-logo.webp",
   "source": "https://mtg.wiki/page/File:ALA_logo.png"
@@ -10,6 +14,10 @@
  "BLB": {
   "pack": "packs/BLB.webp",
   "source": "https://mtg.wiki/page/File:BLB_Play_Booster.png"
+ },
+ "DMU": {
+  "logo": "packs/DMU-logo.webp",
+  "source": "https://mtg.wiki/page/File:Dominaria_United_Logo.png"
  },
  "DOM": {
   "pack": "packs/DOM.webp",
@@ -62,6 +70,10 @@
  "MRD": {
   "logo": "packs/MRD-logo.webp",
   "source": "https://mtg.wiki/page/File:MRD_logo.png"
+ },
+ "NEO": {
+  "logo": "packs/NEO-logo.webp",
+  "source": "https://mtg.wiki/page/File:Neon_Dynasty_logo.png"
  },
  "ODY": {
   "logo": "packs/ODY-logo.webp",
