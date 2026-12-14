@@ -19,14 +19,15 @@ scripts/update-mtgjson.mjs regenerates public/data/ from MTGJSON v5 (see §5)
 public/
   index.html, manifest.json, favicon.ico
   data/                    generated MTGJSON v5 data, fetched at runtime (see §5)
-  images/<SET>/<imageName>.jpg   legacy Gatherer scans, ~1.4 GB. Only the 4 intro cards still use them
+  images/<SET>/<imageName>.jpg   legacy Gatherer scans, ~1.4 GB. Unused by the app; safe to delete
   images/MTG Card Back.jpg
 src/
   index.js                 entry point, registers the CRA service worker
   App.js                   UI: set + booster-type dropdowns, fetches public/data, shows a pack
   lib/openPack.js          pure pack-opening logic over v5 booster sheets (seedable RNG)
   lib/openPack.test.js     opens packs from the real generated data with a seeded RNG
-  Card.js                  <img> for one card; foil = CSS hue-rotate(90deg)
+  Card.js                  one card: flip-over face/back, foil sheen, TCGplayer link + price
+  BoosterPack.js           original CSS Art Deco booster wrapper for the start-screen grid
   App.css, index.css
   App.test.js              "renders without crashing" test
   scripts/imageScraper.py  legacy Gatherer scraper (no longer works, no longer needed)
@@ -36,6 +37,9 @@ There is no backend. Everything ships as static files.
 
 ## 2. How the app works
 
+0. The start screen shows the 25 newest sets as a 5 x 5 grid of booster packs
+   (`PACK_GRID_SIZE`); clicking one selects that set and opens its default booster.
+   "All packs" returns to the grid.
 1. On mount, `App.js` fetches `public/data/sets.json` and fills the set dropdown
    (newest first, Star Trek `TRK` selected by default).
 2. Picking a set fills the booster-type dropdown from that set's `boosterTypes` and picks
@@ -70,7 +74,7 @@ below is kept for reference when reading old history.
 
 - `balanceColors` on sheets is ignored (the trimmed card data has no colors).
 - Double-faced cards show their front face only.
-- `public/images/` (1.4 GB) and `imageScraper.py` are now only used for the 4 intro cards.
+- `public/images/` (1.4 GB) and `imageScraper.py` are no longer used by the app.
   Deleting them is fine; purging them from history is the owner's call (see §4).
 - The toolchain (react-scripts 1.0.10, webpack 3, React 15) is from 2017. It still builds on
   Node 22 with `--legacy-peer-deps` and `--openssl-legacy-provider` (see §7). A move to

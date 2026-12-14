@@ -31,16 +31,9 @@ jobs:
       - run: npm run build
         env:
           NODE_OPTIONS: --openssl-legacy-provider
-      # public/images (1.4 GB of legacy scans) would push the site past Pages' 1 GB limit.
-      # Keep only the sample cards the start page shows; packs use Scryfall images.
-      - name: Trim legacy images
-        run: |
-          mkdir keep
-          for f in "WWK/jace, the mind sculptor.jpg" "ALL/force of will.jpg" "NPH/batterskull.jpg" "WWK/stoneforge mystic.jpg"; do
-            mkdir -p "keep/$(dirname "$f")" && cp "build/images/$f" "keep/$f"
-          done
-          rm -rf build/images && mv keep build/images
-          du -sh build
+      # public/images (1.4 GB of legacy scans) is unused and would push the site past
+      # Pages' 1 GB limit, so leave it out of the deployed site.
+      - run: rm -rf build/images
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

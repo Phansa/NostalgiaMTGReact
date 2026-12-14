@@ -7,7 +7,7 @@
 
 .Deco-header {
   position: relative;
-  overflow: hidden;
+  z-index: 3;
   padding: 36px 20px 30px;
   background: linear-gradient(180deg, #0f2456 0%, var(--midnight) 100%);
   border-bottom: 3px solid var(--gold);
@@ -15,6 +15,14 @@
 }
 
 .Deco-sunburst {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.Deco-sunburst::before {
+  content: '';
   position: absolute;
   left: 50%;
   bottom: -620px;
@@ -36,8 +44,31 @@
   border: 1px solid var(--gold);
   box-shadow: inset 0 0 0 6px rgba(7, 16, 42, 0.72), inset 0 0 0 7px rgba(212, 175, 55, 0.45);
   background: rgba(7, 16, 42, 0.72);
-  /* Stepped deco corners. */
-  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+}
+
+/* Gold corner brackets instead of clipped corners, so dropdown menus can overflow. */
+.Deco-header-inner::before,
+.Deco-header-inner::after {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--gold);
+  pointer-events: none;
+}
+
+.Deco-header-inner::before {
+  top: -8px;
+  left: -8px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.Deco-header-inner::after {
+  right: -8px;
+  bottom: -8px;
+  border-left: none;
+  border-top: none;
 }
 
 .Deco-overline {
@@ -149,6 +180,25 @@
 .Selectors .Select-value,
 .Selectors .Select-placeholder {
   line-height: 40px !important;
+}
+
+.Selectors .Select.is-open > .Select-control,
+.Selectors .Select.is-focused > .Select-control,
+.Selectors .Select.is-focused:not(.is-open) > .Select-control,
+.Selectors .Select.is-searchable.is-open > .Select-control {
+  background: var(--lapis);
+  border-color: var(--gold-bright);
+}
+
+.Selectors .Select-input > input,
+.Selectors .is-focused .Select-input > input {
+  background: transparent;
+  caret-color: var(--gold-bright);
+}
+
+.Selectors .Select-placeholder,
+.Selectors .Select--single > .Select-control .Select-placeholder {
+  color: #9fb6e8;
 }
 
 .Selectors .Select-arrow {
@@ -457,6 +507,191 @@
   font-size: 11px;
   background: var(--gold-bright);
   color: var(--navy);
+}
+
+/* ---------- Start screen: 5 x 5 shelf of booster packs ---------- */
+
+.Deco-shelf {
+  max-width: 1160px;
+  margin: 34px auto 0;
+  padding: 0 16px;
+}
+
+.Deco-shelf-title {
+  margin: 0 0 22px;
+  font-family: 'Poiret One', serif;
+  font-weight: normal;
+  font-size: 26px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.Deco-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 28px 22px;
+}
+
+.Deco-pack {
+  /* Colourway, overridden per palette below. */
+  --pack-a: var(--lapis);
+  --pack-b: var(--midnight);
+  --pack-ink: var(--gold-bright);
+  --pack-line: var(--gold);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 200px;
+  margin: 0 auto;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.Deco-pack:hover:not([disabled]),
+.Deco-pack:focus-visible {
+  transform: translateY(-8px) rotate(-1.5deg);
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 14px rgba(245, 215, 110, 0.45));
+  outline: none;
+}
+
+.Deco-pack[disabled] {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.Deco-pack-gilt { --pack-a: #e9c75a; --pack-b: #a8841f; --pack-ink: var(--navy); --pack-line: var(--navy); }
+.Deco-pack-midnight { --pack-a: #12204a; --pack-b: #050b1e; --pack-ink: var(--gold-bright); --pack-line: var(--gold); }
+.Deco-pack-royal { --pack-a: #2c63c9; --pack-b: #163a86; --pack-ink: #fff3c4; --pack-line: var(--gold-bright); }
+.Deco-pack-ivory { --pack-a: #f7edd2; --pack-b: #d9c79a; --pack-ink: var(--lapis); --pack-line: var(--gold-deep); }
+
+/* Crimped foil seal, top and bottom. */
+.Deco-pack-crimp {
+  display: block;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, var(--pack-b) 0 3px, var(--pack-a) 3px 6px);
+}
+
+.Deco-pack-crimp-top {
+  -webkit-mask: linear-gradient(-45deg, transparent 5px, #000 5px) 0 0 / 10px 14px, linear-gradient(45deg, transparent 5px, #000 5px) 5px 0 / 10px 14px;
+  clip-path: polygon(0 35%, 100% 35%, 100% 100%, 0 100%);
+}
+
+.Deco-pack-crimp-bottom {
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 0 65%);
+}
+
+.Deco-pack-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 270px;
+  padding: 18px 12px 16px;
+  overflow: hidden;
+  color: var(--pack-ink);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.16) 18%, rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0.18) 100%),
+    linear-gradient(180deg, var(--pack-a) 0%, var(--pack-b) 100%);
+  box-shadow: inset 0 0 0 6px rgba(0, 0, 0, 0.12), inset 0 0 0 7px var(--pack-line);
+}
+
+.Deco-pack-fan {
+  position: absolute;
+  left: 50%;
+  top: -70px;
+  width: 260px;
+  height: 260px;
+  margin-left: -130px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--pack-line) 0deg 3deg, transparent 3deg 12deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 18%, #000 19%, #000 46%, transparent 47%);
+  mask-image: radial-gradient(circle, transparent 18%, #000 19%, #000 46%, transparent 47%);
+  opacity: 0.5;
+}
+
+.Deco-pack-year {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  font-family: 'Poiret One', serif;
+  font-size: 13px;
+  letter-spacing: 0.5em;
+}
+
+.Deco-pack-medallion {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  width: 62px;
+  height: 62px;
+  margin-left: -31px;
+  transform: rotate(45deg);
+  border: 2px solid var(--pack-line);
+  background: var(--pack-b);
+  box-shadow: 0 0 0 4px var(--pack-a), 0 0 0 5px var(--pack-line);
+}
+
+.Deco-pack-medallion span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-45deg);
+  font-family: 'Limelight', serif;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  color: var(--pack-ink);
+}
+
+.Deco-pack-name {
+  position: relative;
+  font-family: 'Limelight', 'Poiret One', serif;
+  font-size: 19px;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.Deco-pack-type {
+  position: relative;
+  margin-top: 8px;
+  padding: 3px 8px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border-top: 1px solid var(--pack-line);
+  border-bottom: 1px solid var(--pack-line);
+}
+
+.Deco-pack-chevrons {
+  position: relative;
+  display: block;
+  width: 70%;
+  height: 10px;
+  margin-top: 12px;
+  background: linear-gradient(135deg, var(--pack-line) 25%, transparent 25%) 0 0 / 10px 10px,
+    linear-gradient(225deg, var(--pack-line) 25%, transparent 25%) 0 0 / 10px 10px;
+  opacity: 0.7;
+}
+
+@media (max-width: 1000px) {
+  .Deco-pack-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .Deco-pack-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 12px; }
 }
 
 /* ---------- Intro + footer ---------- */
