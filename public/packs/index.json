@@ -1,0 +1,102 @@
+{
+ "ALA": {
+  "logo": "packs/ALA-logo.webp",
+  "source": "https://mtg.wiki/page/File:ALA_logo.png"
+ },
+ "ARN": {
+  "pack": "packs/ARN.webp",
+  "source": "https://mtg.wiki/page/File:Arabian_Nights_booster.jpg"
+ },
+ "BLB": {
+  "pack": "packs/BLB.webp",
+  "source": "https://mtg.wiki/page/File:BLB_Play_Booster.png"
+ },
+ "DOM": {
+  "pack": "packs/DOM.webp",
+  "source": "https://mtg.wiki/page/File:DOM_booster_Jaya.png"
+ },
+ "ELD": {
+  "pack": "packs/ELD.webp",
+  "source": "https://mtg.wiki/page/File:ELD_booster.png"
+ },
+ "ICE": {
+  "pack": "packs/ICE.webp",
+  "source": "https://mtg.wiki/page/File:ICE_booster.jpg"
+ },
+ "INV": {
+  "pack": "packs/INV.webp",
+  "source": "https://mtg.wiki/page/File:INV_booster_1.jpg"
+ },
+ "ISD": {
+  "pack": "packs/ISD.webp",
+  "source": "https://mtg.wiki/page/File:INN_6_card_booster.jpg"
+ },
+ "KTK": {
+  "logo": "packs/KTK-logo.webp",
+  "source": "https://mtg.wiki/page/File:Logo_Khans_of_Tarkir.png"
+ },
+ "LEA": {
+  "pack": "packs/LEA.webp",
+  "source": "https://mtg.wiki/page/File:Alpha_booster.jpg"
+ },
+ "LEG": {
+  "pack": "packs/LEG.webp",
+  "source": "https://mtg.wiki/page/File:Legends_booster.jpg"
+ },
+ "LRW": {
+  "logo": "packs/LRW-logo.webp",
+  "source": "https://mtg.wiki/page/File:LRW_logo.png"
+ },
+ "MH2": {
+  "pack": "packs/MH2.webp",
+  "source": "https://mtg.wiki/page/File:MH2_Booster.png"
+ },
+ "MIR": {
+  "pack": "packs/MIR.webp",
+  "source": "https://mtg.wiki/page/File:MIR_booster.jpg"
+ },
+ "MKM": {
+  "pack": "packs/MKM.webp",
+  "source": "https://mtg.wiki/page/File:MKM_Play_Booster.png"
+ },
+ "MRD": {
+  "logo": "packs/MRD-logo.webp",
+  "source": "https://mtg.wiki/page/File:MRD_logo.png"
+ },
+ "ODY": {
+  "logo": "packs/ODY-logo.webp",
+  "source": "https://mtg.wiki/page/File:ODY_logo.png"
+ },
+ "ONS": {
+  "logo": "packs/ONS-logo.webp",
+  "source": "https://mtg.wiki/page/File:ONS_logo.png"
+ },
+ "RAV": {
+  "logo": "packs/RAV-logo.webp",
+  "source": "https://mtg.wiki/page/File:RAV_logo.jpg"
+ },
+ "RTR": {
+  "pack": "packs/RTR.webp",
+  "source": "https://mtg.wiki/page/File:RTR_Booster_1.jpg"
+ },
+ "TMP": {
+  "pack": "packs/TMP.webp",
+  "source": "https://mtg.wiki/page/File:TMP_booster_1.jpeg"
+ },
+ "TRK": {
+  "pack": "packs/TRK.webp",
+  "source": "https://mtg.wiki/page/File:TRK_Play_Booster_1.png"
+ },
+ "TSP": {
+  "logo": "packs/TSP-logo.webp",
+  "source": "https://mtg.wiki/page/File:TSP_logo.jpg"
+ },
+ "USG": {
+  "logo": "packs/USG-logo.webp",
+  "source": "https://mtg.wiki/page/File:Urzas_Saga_logo.png"
+ },
+ "ZEN": {
+  "pack": "packs/ZEN.webp",
+  "source": "https://mtg.wiki/page/File:ZEN_6-card_booster.jpg"
+ }
+}

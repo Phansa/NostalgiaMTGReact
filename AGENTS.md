@@ -16,6 +16,7 @@ how to refresh it from MTGJSON.
 ```
 package.json               CRA 1.0.10 / React 15 app, deploy via gh-pages
 scripts/update-mtgjson.mjs regenerates public/data/ from MTGJSON v5 (see §5)
+scripts/fetch-pack-art.py  downloads carousel pack photos / set logos into public/packs/
 public/
   index.html, manifest.json, favicon.ico
   data/                    generated MTGJSON v5 data, fetched at runtime (see §5)
@@ -39,7 +40,11 @@ There is no backend. Everything ships as static files.
 ## 2. How the app works
 
 0. The start screen is a coverflow carousel (`src/PackCarousel.js`) of 25 hand-picked sets
-   from Alpha to today (`FEATURED`), with original CSS pack art (`src/BoosterPack.js`).
+   from Alpha to today (`FEATURED`). Packs show real booster photos from MTG Wiki, or the
+   real set logo on a CSS Art Deco wrapper when the wiki has no pack photo
+   (`src/BoosterPack.js`). Art lives in `public/packs/` with `index.json`, made by
+   `python3 scripts/fetch-pack-art.py` (needs Pillow and access to mtg.wiki and
+   files.mtg.wiki); edit its `ART` table to change sets. Used under the Fan Content Policy.
    It auto-rotates until touched; arrows, Left/Right keys and the diamonds move it. Clicking
    the centre pack opens it, "Surprise me" opens a random set. "All packs" returns here.
 1. On mount, `App.js` fetches `public/data/sets.json` and fills the set dropdown

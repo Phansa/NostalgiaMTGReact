@@ -71,6 +71,10 @@ class App extends Component {
         this.handlePackSelect(first);
       })
       .catch((e) => this.setState({ error: `Could not load the set list: ${e.message}` }));
+    // Real pack photos and set logos for the carousel (scripts/fetch-pack-art.py). Optional.
+    fetchJson((process.env.PUBLIC_URL || '.') + '/packs/index.json')
+      .then((packArt) => this.setState({ packArt }))
+      .catch(() => {});
   }
 
   handlePackSelect = (selectedPack) =>
@@ -312,6 +316,7 @@ class App extends Component {
         {!opened && (
           <PackCarousel
             ref={(c) => { this.carousel = c; }}
+            art={this.state.packArt}
             sets={FEATURED.map((c) => this.state.sets.find((s) => s.code === c)).filter(Boolean)}
             onPick={this.pickPack}
             onSurprise={this.surprisePack}
@@ -347,6 +352,7 @@ class App extends Component {
             Wizards of the Coast. &copy;Wizards of the Coast LLC.
             <br />
             Card data from <a href="https://mtgjson.com">MTGJSON</a>. Card images from <a href="https://scryfall.com">Scryfall</a>. Prices from <a href="https://www.tcgplayer.com">TCGplayer</a> via MTGJSON.
+            Booster pack photos and set logos via <a href="https://mtg.wiki">MTG Wiki</a>.
           </p>
         </footer>
       </div>

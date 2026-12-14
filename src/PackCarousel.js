@@ -4,7 +4,7 @@ import BoosterPack from './BoosterPack.js';
 // A hall of fame across Magic's history, oldest first. Sets missing from the data are skipped.
 export const FEATURED = [
   'LEA', 'ARN', 'LEG', 'ICE', 'MIR', 'TMP', 'USG', 'INV', 'ODY', 'ONS', 'MRD', 'RAV', 'TSP',
-  'LRW', 'ALA', 'ZEN', 'ISD', 'RTR', 'KTK', 'DOM', 'ELD', 'MH2', 'NEO', 'MKM', 'TRK',
+  'LRW', 'ALA', 'ZEN', 'ISD', 'RTR', 'KTK', 'DOM', 'ELD', 'MH2', 'BLB', 'MKM', 'TRK',
 ];
 
 const era = (year) =>
@@ -93,7 +93,7 @@ class PackCarousel extends Component {
               };
               return (
                 <div key={set.code} className={'Deco-slot' + (d === 0 ? ' is-centre' : '')} style={style}>
-                  <BoosterPack set={set} index={i} onPick={this.pick} disabled={disabled} />
+                  <BoosterPack set={set} index={i} art={(this.props.art || {})[set.code]} onPick={this.pick} disabled={disabled} />
                 </div>
               );
             })}
