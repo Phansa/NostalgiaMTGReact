@@ -62,12 +62,12 @@ class PackCarousel extends Component {
 
   openCentre = () => {
     const set = this.props.sets[this.state.active];
-    if (set && !this.props.disabled) this.props.onPick(set);
+    if (set && !this.props.disabled) this.props.onPick(set, this.state.active);
   };
 
   pick = (set) => {
     const i = this.props.sets.indexOf(set);
-    if (i === this.state.active) this.props.onPick(set);
+    if (i === this.state.active) this.props.onPick(set, i);
     else this.goTo(i);
   };
 
@@ -110,7 +110,7 @@ class PackCarousel extends Component {
           <p className="Deco-plaque-era">{era(+current.releaseDate.slice(0, 4))} &middot; {current.releaseDate.slice(0, 4)}</p>
           <p className="Deco-plaque-name">{current.name}</p>
           <div className="Deco-plaque-actions">
-            <button className="Deco-button" onClick={() => onPick(current)} disabled={disabled}>Open this pack</button>
+            <button className="Deco-button" onClick={() => onPick(current, active)} disabled={disabled}>Open this pack</button>
             <button className="Deco-button Deco-button-ghost" onClick={onSurprise} disabled={disabled}>Surprise me</button>
           </div>
         </div>

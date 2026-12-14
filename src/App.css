@@ -884,6 +884,128 @@
   .Deco-plaque-name { font-size: 26px; }
 }
 
+/* ---------- Home link on the title ---------- */
+
+.Deco-title-link {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: inherit;
+  -webkit-background-clip: text;
+  background-clip: text;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.Deco-title-link:hover {
+  filter: brightness(1.2);
+}
+
+/* ---------- Tearing a pack open ---------- */
+
+.Rip-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(20, 48, 110, 0.97) 0%, rgba(5, 10, 28, 0.99) 70%);
+  cursor: pointer;
+  animation: Rip-fade-in 0.2s ease-out;
+}
+
+@keyframes Rip-fade-in {
+  from { opacity: 0; }
+}
+
+.Rip-stage {
+  transform: scale(1.5);
+}
+
+.Rip-pack {
+  position: relative;
+  width: 200px;
+  height: 330px;
+  animation: Rip-shake 0.38s ease-in-out 0.1s;
+}
+
+.Rip-half {
+  position: absolute;
+  inset: 0;
+}
+
+.Rip-half .Deco-pack {
+  height: 100%;
+  animation: none !important;
+  pointer-events: none;
+}
+
+.Rip-half .Deco-pack[disabled] {
+  opacity: 1;
+}
+
+.Rip-half .Deco-pack-body {
+  height: 302px;
+}
+
+.Rip-top {
+  transform-origin: 85% 15%;
+  animation: Rip-tear 0.6s cubic-bezier(0.3, 0.6, 0.4, 1) 0.48s forwards;
+}
+
+.Rip-body {
+  animation: Rip-drop 0.4s ease-in 1.0s forwards;
+}
+
+/* A flash of gold light along the tear. */
+.Rip-flash {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 13%;
+  height: 8%;
+  background: radial-gradient(ellipse at center, rgba(255, 243, 196, 0.95) 0%, rgba(245, 215, 110, 0.5) 40%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  animation: Rip-flash 0.55s ease-out 0.46s;
+}
+
+@keyframes Rip-shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-3deg) translateX(-3px); }
+  40% { transform: rotate(3deg) translateX(3px); }
+  60% { transform: rotate(-2deg); }
+  80% { transform: rotate(2deg); }
+}
+
+@keyframes Rip-tear {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  25% { transform: translate(10px, -6px) rotate(6deg); opacity: 1; }
+  100% { transform: translate(150px, -220px) rotate(38deg); opacity: 0; }
+}
+
+@keyframes Rip-drop {
+  to { transform: translateY(90px) scale(0.94); opacity: 0; }
+}
+
+@keyframes Rip-flash {
+  0% { opacity: 0; transform: scaleX(0.3); }
+  30% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1.1); }
+}
+
+.Rip-hint {
+  margin-top: 90px;
+  font-family: 'Poiret One', serif;
+  font-size: 16px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
 /* ---------- Intro + footer ---------- */
 
 .IntroText {

@@ -48,7 +48,9 @@ There is no backend. Everything ships as static files.
    The plaque under the centre pack names its era (`era()`): Golden Age (to 1999), Silver
    Age (2000s), Modern Age (2010s), The Junk Wax Era (2022-2023), Present Day (otherwise).
    It auto-rotates until touched; arrows, Left/Right keys and the diamonds move it. Clicking
-   the centre pack opens it, "Surprise me" opens a random set. "All packs" returns here.
+   the centre pack opens it, "Surprise me" opens a random set. Picking a pack here first
+   plays a tearing animation (`src/RipOverlay.js`, `RIP_MS`, skippable with click/Space).
+   The title and the "Home" button return here from anywhere.
 1. On mount, `App.js` fetches `public/data/sets.json` and fills the set dropdown
    (newest first, Star Trek `TRK` selected by default).
 2. Picking a set fills the booster-type dropdown from that set's `boosterTypes` and picks
