@@ -49,7 +49,17 @@ const savePref = (key, value) => {
 
 const cardValue = (c) => (c.foilValue ? c.foilPrice : c.price) || 0;
 
-const boosterOption = (type) => ({ value: type, label: type.replace(/-/g, ' ') });
+// Only the packs people actually open: the set's main booster (play, or draft / set /
+// default for older sets) and its collector booster. Arena, prerelease, promo and other
+// special configurations in MTGJSON are left out.
+const BOOSTER_LABELS = { play: 'Play', draft: 'Draft', set: 'Set', default: 'Booster', collector: 'Collector' };
+const packTypes = (types) => {
+  const main = defaultBoosterType(types);
+  const out = main ? [main] : [];
+  if (main !== 'collector' && types.indexOf('collector') >= 0) out.push('collector');
+  return out;
+};
+const boosterOption = (type) => ({ value: type, label: BOOSTER_LABELS[type] || type.replace(/-/g, ' ') });
 
 class App extends Component {
 
@@ -97,8 +107,8 @@ class App extends Component {
   {
     if (!selectedPack) return;
     const set = this.state.sets.find((s) => s.code === selectedPack.value);
-    const types = set ? set.boosterTypes : [];
-    const preferred = defaultBoosterType(types);
+    const types = packTypes(set ? set.boosterTypes : []);
+    const preferred = types[0];
     this.setState({
       currentPack: selectedPack,
       boosterOptions: types.map(boosterOption),
@@ -341,7 +351,7 @@ class App extends Component {
                   placeholder="Loading sets..."
                 />
               </div>
-              <div className="BoosterSelect">
+              {this.state.boosterOptions.length > 1 && <div className="BoosterSelect">
                 <Select
                   name="booster"
                   onChange={this.handleBoosterSelect}
@@ -350,7 +360,7 @@ class App extends Component {
                   clearable={false}
                   searchable={false}
                 />
-              </div>
+              </div>}
             </div>
 
             <div className="Deco-controls">

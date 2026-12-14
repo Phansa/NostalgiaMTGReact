@@ -4,7 +4,7 @@ import React from 'react';
 // Five blue-and-gold colourways, staggered so neighbours in the 5 x 5 grid differ.
 const PALETTES = ['lapis', 'gilt', 'midnight', 'royal', 'ivory'];
 
-const prettyType = (t) => (t ? t.replace(/-/g, ' ') : '');
+const prettyType = (t) => (t === 'default' ? '' : t ? t.replace(/-/g, ' ') : '');
 
 const BASE = process.env.PUBLIC_URL || '.';
 

@@ -56,8 +56,10 @@ There is no backend. Everything ships as static files.
    The title and the "Home" button return here from anywhere.
 1. On mount, `App.js` fetches `public/data/sets.json` and fills the set dropdown
    (newest first, Star Trek `TRK` selected by default).
-2. Picking a set fills the booster-type dropdown from that set's `boosterTypes` and picks
-   one with `defaultBoosterType()` (`play`, then `draft`, `set`, `default`, else the first).
+2. Picking a set fills the booster-type dropdown with at most two types (`packTypes()` in
+   App.js): the main booster from `defaultBoosterType()` (`play`, then `draft`, `set`,
+   `default`, else the first) and `collector` if the set has one. Arena, prerelease, promo
+   and other special configs are hidden. The dropdown is hidden when only one type is left.
 3. "Open Pack" fetches `public/data/sets/<CODE>.json` once (cached in `App.setCache`), calls
    `openPack(setData, boosterType)` from `src/lib/openPack.js`, sorts the result rarest
    first, and renders each card from its Scryfall CDN `image` URL, with a TCGplayer
